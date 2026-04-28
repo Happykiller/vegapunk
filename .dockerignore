@@ -1,0 +1,7 @@
+.git
+.gitignore
+models/
+*.md
+.env
+.env.*
+!.env.example

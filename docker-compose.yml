@@ -1,0 +1,40 @@
+services:
+  vegapunk:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: vegapunk:latest
+    container_name: vegapunk
+    restart: unless-stopped
+    ports:
+      - "${API_PORT:-11434}:11434"
+    volumes:
+      # Persistance des modèles entre redémarrages
+      - models:/models
+      # Bind mount local pour dev/test
+      - ./tests:/tests:ro
+    environment:
+      - DEFAULT_MODEL=${DEFAULT_MODEL:-}
+      - OLLAMA_NUM_THREAD=${OLLAMA_NUM_THREAD:-0}
+      - OLLAMA_FLASH_ATTENTION=${OLLAMA_FLASH_ATTENTION:-1}
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://localhost:11434/api/tags"]
+      interval: 30s
+      timeout: 10s
+      start_period: 90s
+      retries: 5
+    deploy:
+      resources:
+        limits:
+          memory: ${MEM_LIMIT:-8g}
+        reservations:
+          memory: ${MEM_RESERVE:-2g}
+    logging:
+      driver: json-file
+      options:
+        max-size: "50m"
+        max-file: "3"
+
+volumes:
+  models:
+    name: vegapunk_models

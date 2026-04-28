@@ -1,0 +1,148 @@
+@host = http://localhost:11434
+@model_gemma = gemma2:2b
+@model_stablelm = stablelm2:1.6b
+
+# ─── Santé ────────────────────────────────────────────────────────────────────
+
+### Health — liste des modèles installés
+GET {{host}}/api/tags
+
+###
+
+# ─── Generate (non-streaming) ─────────────────────────────────────────────────
+
+### Generate — réponse basique (gemma2:2b)
+POST {{host}}/api/generate
+Content-Type: application/json
+
+{
+  "model": "{{model_gemma}}",
+  "prompt": "Dis bonjour en une phrase.",
+  "stream": false
+}
+
+###
+
+### Generate — réponse basique (stablelm2:1.6b)
+POST {{host}}/api/generate
+Content-Type: application/json
+
+{
+  "model": "{{model_stablelm}}",
+  "prompt": "Dis bonjour en une phrase.",
+  "stream": false
+}
+
+###
+
+### Generate — cohérence factuelle
+POST {{host}}/api/generate
+Content-Type: application/json
+
+{
+  "model": "{{model_gemma}}",
+  "prompt": "Quelle est la capitale de la France ? Réponds en un mot.",
+  "stream": false
+}
+
+###
+
+### Generate — format JSON
+POST {{host}}/api/generate
+Content-Type: application/json
+
+{
+  "model": "{{model_gemma}}",
+  "prompt": "Retourne uniquement un objet JSON valide avec les clés \"nom\" et \"age\" pour une personne fictive. Aucun texte autour.",
+  "stream": false
+}
+
+###
+
+### Generate — avec options (température, seed)
+POST {{host}}/api/generate
+Content-Type: application/json
+
+{
+  "model": "{{model_gemma}}",
+  "prompt": "Explique la relativité en 2 phrases.",
+  "stream": false,
+  "options": {
+    "temperature": 0.7,
+    "seed": 42,
+    "num_predict": 200
+  }
+}
+
+###
+
+# ─── Chat (format messages) ───────────────────────────────────────────────────
+
+### Chat — conversation simple
+POST {{host}}/api/chat
+Content-Type: application/json
+
+{
+  "model": "{{model_gemma}}",
+  "stream": false,
+  "messages": [
+    { "role": "system", "content": "Tu es un assistant concis qui répond en français." },
+    { "role": "user",   "content": "Qu'est-ce que Docker ?" }
+  ]
+}
+
+###
+
+### Chat — multi-tour
+POST {{host}}/api/chat
+Content-Type: application/json
+
+{
+  "model": "{{model_stablelm}}",
+  "stream": false,
+  "messages": [
+    { "role": "user",      "content": "Ma couleur préférée est le bleu." },
+    { "role": "assistant", "content": "Noté, ta couleur préférée est le bleu." },
+    { "role": "user",      "content": "Quelle est ma couleur préférée ?" }
+  ]
+}
+
+###
+
+### Chat — mémoire contextuelle (double message user)
+POST {{host}}/api/chat
+Content-Type: application/json
+
+{
+  "model": "{{model_gemma}}",
+  "stream": false,
+  "messages": [
+    {
+      "role": "user",
+      "content": "Information importante : ma couleur préférée est le bleu."
+    },
+    {
+      "role": "user",
+      "content": "Réponds uniquement avec la couleur que j'ai indiquée. Quelle est ma couleur préférée ?"
+    }
+  ]
+}
+
+###
+
+# ─── Gestion des modèles ──────────────────────────────────────────────────────
+
+### Liste des modèles disponibles sur Ollama Hub (recherche)
+GET {{host}}/api/tags
+
+###
+
+### Infos d'un modèle installé
+POST {{host}}/api/show
+Content-Type: application/json
+
+{
+  "name": "{{model_gemma}}"
+}
+
+###
