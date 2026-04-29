@@ -1,0 +1,156 @@
+@host = http://localhost:11434
+@model = qwen2.5-coder:1.5b
+
+# ─── Coding — génération de code ─────────────────────────────────────────────
+
+### Générer une fonction Python simple
+POST {{host}}/api/generate
+Content-Type: application/json
+
+{
+  "model": "{{model}}",
+  "prompt": "Écris une fonction Python `fizzbuzz(n)` qui retourne une liste des résultats FizzBuzz de 1 à n. Code uniquement, sans explication.",
+  "stream": false,
+  "options": { "temperature": 0.2 }
+}
+
+###
+
+### Générer une classe Python
+POST {{host}}/api/generate
+Content-Type: application/json
+
+{
+  "model": "{{model}}",
+  "prompt": "Écris une classe Python `Stack` avec les méthodes push, pop, peek et is_empty. Code uniquement, sans explication.",
+  "stream": false,
+  "options": { "temperature": 0.2 }
+}
+
+###
+
+### Générer un script bash
+POST {{host}}/api/generate
+Content-Type: application/json
+
+{
+  "model": "{{model}}",
+  "prompt": "Écris un script bash qui liste les 10 fichiers les plus volumineux dans le répertoire courant avec leur taille. Code uniquement, sans explication.",
+  "stream": false,
+  "options": { "temperature": 0.2 }
+}
+
+###
+
+### Générer une requête SQL
+POST {{host}}/api/generate
+Content-Type: application/json
+
+{
+  "model": "{{model}}",
+  "prompt": "Écris une requête SQL qui retourne les 5 clients ayant passé le plus de commandes, avec le nombre de commandes, pour les tables `customers(id, name)` et `orders(id, customer_id, date)`. SQL uniquement, sans explication.",
+  "stream": false,
+  "options": { "temperature": 0.2 }
+}
+
+###
+
+# ─── Coding — explication de code ────────────────────────────────────────────
+
+### Expliquer un extrait de code Python
+POST {{host}}/api/chat
+Content-Type: application/json
+
+{
+  "model": "{{model}}",
+  "stream": false,
+  "messages": [
+    { "role": "system", "content": "Tu es un expert en développement logiciel. Explique le code de façon concise en français." },
+    { "role": "user",   "content": "Explique ce code Python :\n\n```python\nresult = [x**2 for x in range(10) if x % 2 == 0]\n```" }
+  ]
+}
+
+###
+
+### Expliquer un one-liner bash
+POST {{host}}/api/chat
+Content-Type: application/json
+
+{
+  "model": "{{model}}",
+  "stream": false,
+  "messages": [
+    { "role": "system", "content": "Tu es un expert shell Linux. Explique la commande de façon concise en français." },
+    { "role": "user",   "content": "Explique cette commande :\n\n```bash\nfind . -name '*.log' -mtime +7 -exec rm {} \\;\n```" }
+  ]
+}
+
+###
+
+# ─── Coding — revue et correction ────────────────────────────────────────────
+
+### Détecter un bug dans du code Python
+POST {{host}}/api/chat
+Content-Type: application/json
+
+{
+  "model": "{{model}}",
+  "stream": false,
+  "options": { "temperature": 0.1 },
+  "messages": [
+    { "role": "system", "content": "Tu es un code reviewer expert. Identifie le bug et propose la correction." },
+    { "role": "user",   "content": "Ce code Python a un bug, trouve-le :\n\n```python\ndef moyenne(nombres):\n    total = 0\n    for n in nombres:\n        total += n\n    return total / len(nombres)\n\nprint(moyenne([]))\n```" }
+  ]
+}
+
+###
+
+### Refactorer du code Python
+POST {{host}}/api/chat
+Content-Type: application/json
+
+{
+  "model": "{{model}}",
+  "stream": false,
+  "options": { "temperature": 0.2 },
+  "messages": [
+    { "role": "system", "content": "Tu es un expert Python. Refactorise le code pour le rendre plus lisible et pythonique. Code uniquement." },
+    { "role": "user",   "content": "Refactorise ce code :\n\n```python\ndef get_evens(lst):\n    result = []\n    i = 0\n    while i < len(lst):\n        if lst[i] % 2 == 0:\n            result.append(lst[i])\n        i += 1\n    return result\n```" }
+  ]
+}
+
+###
+
+# ─── Coding — génération de tests ────────────────────────────────────────────
+
+### Générer des tests unitaires Python
+POST {{host}}/api/chat
+Content-Type: application/json
+
+{
+  "model": "{{model}}",
+  "stream": false,
+  "options": { "temperature": 0.2 },
+  "messages": [
+    { "role": "system", "content": "Tu es un expert en tests logiciels. Génère des tests unitaires pytest couvrant les cas nominaux et les cas limites. Code uniquement." },
+    { "role": "user",   "content": "Génère des tests pytest pour cette fonction :\n\n```python\ndef diviser(a, b):\n    if b == 0:\n        raise ValueError('Division par zéro')\n    return a / b\n```" }
+  ]
+}
+
+###
+
+# ─── Coding — format JSON structuré ──────────────────────────────────────────
+
+### Générer un objet JSON décrivant une API REST
+POST {{host}}/api/generate
+Content-Type: application/json
+
+{
+  "model": "{{model}}",
+  "prompt": "Retourne uniquement un objet JSON valide décrivant les endpoints d'une API REST pour une ressource `articles` (CRUD). Clés : method, path, description. Tableau d'objets. Aucun texte autour.",
+  "stream": false,
+  "format": "json",
+  "options": { "temperature": 0.1 }
+}
+
+###
